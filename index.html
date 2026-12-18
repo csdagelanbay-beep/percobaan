@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#08090d">
+    <title>Kisah Kita — Ruang Tengah Malam</title>
+    <!-- Ikon tab browser -->
+    <link rel="icon" href="https://imgh.in/host/vkkfod">
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bungee&family=Cinzel:wght@500;600;700&family=DM+Sans:wght@400;500;600&display=swap');
+    :root{--bg:#08090d;--panel:#11131a;--muted:#9b9daa;--red:#b51f2b;--line:#292b35;--white:#f4f1ec}
+    *{box-sizing:border-box}
+    html,body{overflow-x:hidden}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--white);font-family:'DM Sans',sans-serif}
+    body.locked{overflow:hidden}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 50% 0%,#45101855,transparent 55%),linear-gradient(#08090ddd,#08090df5),url('https://imgh.in/host/szugqk') center/cover}
+
+    /* --- KANVAS BINTANG MELAYANG --- */
+    #starsCanvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: -1;
+    }
+
+    /* --- BANNER TEKS BERJALAN (MARQUEE) --- */
+    .announcement-bar {
+        position: relative;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: linear-gradient(90deg, #87CEEB, #000000, #FFC0CB, #FF0000);
+        color: #f4f1ec;
+        border-bottom: 1px solid #000000;
+        padding: 5px 12px;
+        overflow: hidden;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.3px;
+    }
+    .marquee-wrapper {
+        flex: 1;
+        overflow: hidden;
+        margin-right: 12px;
+    }
+    .marquee-track {
+        display: flex;
+        width: max-content;
+        animation: jalan-kiri 22s linear infinite;
+    }
+    .marquee-wrapper:hover .marquee-track {
+        animation-play-state: paused;
+    }
+    .marquee-group {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+        padding-right: 32px;
+    }
+    .marquee-item {
+        white-space: nowrap;
+        font-size: 11px;
+    }
+    .banner-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+        z-index: 2;
+        padding-left: 6px;
+    }
+    .banner-link {
+        color: #ffb6c1;
+        text-decoration: underline;
+        font-weight: 600;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+    .banner-close {
+        background: transparent;
+        border: none;
+        color: #f4f1ec;
+        font-size: 15px;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0 4px;
+    }
+    @keyframes jalan-kiri {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+    }
+
+    /* --- LAYAR KATA SANDI & EFEK BINGKAI PINK MUTAR --- */
+    .lock-screen{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 25%,#4a121b88,transparent 60%),rgba(8,9,13,0.97);backdrop-filter:blur(10px);transition:opacity .4s ease,visibility .4s ease}
+    .lock-screen.unlocked{opacity:0;visibility:hidden;pointer-events:none}
+    .lock-box{
+        position:relative;
+        isolation:isolate;
+        width:100%;
+        max-width:410px;
+        background:linear-gradient(155deg,#171922,#0d0f15);
+        border:1px solid transparent;
+        border-radius:6px;
+        padding:36px 28px;
+        text-align:center;
+        overflow:hidden;
+        box-shadow:0 24px 70px rgba(0,0,0,0.85);
+    }
+    .lock-box::before{
+        content:"";
+        position:absolute;
+        inset:-90%;
+        z-index:-2;
+        background:conic-gradient(
+            from 0deg,
+            transparent 0deg,
+            transparent 220deg,
+            rgba(255, 105, 180, 0.25) 265deg,
+            #ff69b4 315deg,
+            #ffb6c1 345deg,
+            transparent 360deg
+        );
+        animation:putarPink 4.5s linear infinite;
+    }
+    .lock-box::after{
+        content:"";
+        position:absolute;
+        inset:2px;
+        z-index:-1;
+        border-radius:4px;
+        background:linear-gradient(155deg,#171922,#0d0f15);
+    }
+    .lock-box > *{position:relative;z-index:1}
+    .lock-box h2{font:600 24px 'Bungee',cursive;color:#FFFFFF;margin:10px 0 8px}
+    .lock-box p{color:#a9a9b4;font-size:13px;line-height:1.7;margin:0 0 22px}
+    .lock-input{width:100%;padding:13px 16px;background:#090a0f;border:1px solid #2e303b;color:#f4f1ec;font-family:'DM Sans',sans-serif;font-size:14px;letter-spacing:2px;text-align:center;outline:none;margin-bottom:14px;transition:border-color .2s}
+    .lock-input:focus{border-color:#d34a54}
+    .lock-btn{width:100%;padding:13px 20px;background:#a51d29;color:#fff;border:1px solid #d34a54;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:.2s}
+    .lock-btn:hover{background:#d12b38}
+    .lock-error{min-height:20px;margin-top:12px;color:#ff6b75;font-size:12px;letter-spacing:0.5px}
+    @keyframes getar{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+    .shake{animation:getar .35s ease}
+
+    nav{height:76px;display:flex;align-items:center;justify-content:space-between;max-width:1160px;margin:auto;padding:0 24px;border-bottom:1px solid #ffffff12}
+    
+    /* --- LOGO KISAH KITA --- */
+    .logo{
+        display:inline-flex;
+        align-items:center;
+        gap:7px;
+        font-family:'Bungee',cursive;
+        letter-spacing:1.5px;
+        font-size:18px;
+        line-height:1;
+        text-transform:uppercase;
+        color:#f4f6f8;
+        text-shadow:0 2px 10px rgba(0,0,0,0.85);
+        user-select:none;
+    }
+    .logo span{
+        color:#d94b54;
+        text-shadow:0 0 12px rgba(217,75,84,0.45);
+    }
+    nav .logo-img,
+    .logo .logo-img {
+        height: 20px !important;
+        max-height: 20px !important;
+        width: auto !important;
+        max-width: 90px !important;
+        object-fit: contain !important;
+        display: inline-block !important;
+    }
+    
+    nav a{color:#c9c7cc;text-decoration:none;margin-left:25px;font-size:13px}nav a:hover{color:#fff}
+    .hero{min-height:570px;display:grid;place-items:center;text-align:center;padding:80px 20px 90px;position:relative}
+    .eyebrow{color:#e0525b;letter-spacing:5px;text-transform:uppercase;font-size:11px;font-weight:600}
+    h1{font:600 clamp(32px,6vw,58px)/1.15 'Bungee',cursive;margin:22px 0 18px;text-shadow:0 8px 40px #000; color: #ffb6c1;}
+    .hero p{max-width:560px;color:#c0bec6;line-height:1.8;margin:0 auto 30px;font-size:14px}
+    .btn{display:inline-block;background:#a51d29;color:white;padding:13px 24px;text-decoration:none;border:1px solid #d34a54;letter-spacing:1px;font-size:12px;text-transform:uppercase;transition:.2s;cursor:pointer}.btn:hover{background:#d12b38;transform:translateY(-2px)}
+    .container{max-width:1160px;margin:auto;padding:0 24px 90px}
+    .section-head{text-align:center;margin:0 0 32px}.section-head h2{font:600 25px 'Bungee', cursive;margin:8px 0}.section-head p{color:var(--muted);font-size:13px;margin:0}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+
+    /* --- KARTU CERITA & EFEK BINGKAI PINK MUTAR --- */
+    .story{
+        position:relative;
+        isolation:isolate;
+        background:linear-gradient(145deg,#171922,#0e1016);
+        border:1px solid transparent;
+        border-radius:6px;
+        overflow:hidden;
+        transition:.25s;
+        cursor:pointer;
+        animation:melayang 4s ease-in-out infinite;
+    }
+    .story::before{
+        content:"";
+        position:absolute;
+        inset:-65%;
+        z-index:-2;
+        background:conic-gradient(
+            from 0deg,
+            transparent 0deg,
+            transparent 220deg,
+            rgba(255, 105, 180, 0.25) 265deg,
+            #ff69b4 315deg,
+            #ffb6c1 345deg,
+            transparent 360deg
+        );
+        animation:putarPink 4.5s linear infinite;
+    }
+    .story::after{
+        content:"";
+        position:absolute;
+        inset:2px;
+        z-index:-1;
+        border-radius:4px;
+        background:linear-gradient(145deg,#171922,#0e1016);
+    }
+    .story:hover{
+        transform:translateY(-10px) scale(1.02);
+        animation:melayang 4s ease-in-out infinite;
+        box-shadow:0 0 22px rgba(255, 105, 180, 0.28);
+    }
+
+    .cover{height:180px;position:relative;background-size:cover;background-position:center}
+    .cover::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0e1016,transparent 70%)}
+    .tag{position:absolute;z-index:1;top:14px;left:14px;background:#941e29;padding:5px 9px;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+    .story-body{padding:18px}.story h3 { font: 600 18px 'Bungee', cursive; margin: 0 0 8px;}.story p{color:#a9a9b4;font-size:13px;line-height:1.65;margin:0 0 14px}.read{color:#e35b64;text-transform:uppercase;letter-spacing:1px;font-size:10px;font-weight:600}
+     
+    /* --- TOMBOL LANJUT DI TENGAH --- */
+    .continue-wrap {
+        display: flex;
+        justify-content: center;
+        margin-top: 40px;
+    }
+    .btn-lanjut {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: #a51d29;
+        color: #fff;
+        padding: 12px 26px;
+        text-decoration: none;
+        border: 1px solid #d34a54;
+        border-radius: 4px;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: .2s;
+    }
+    .btn-lanjut:hover {
+        background: #d12b38;
+        transform: translateY(-2px);
+    }
+
+    .feature{display:grid;grid-template-columns:1fr 1fr;background:#11131a;border:1px solid var(--line);margin-top:60px;min-height:300px}.feature-img{background:url('700c884b1d02a5163aaa35ba5356071e.jpg') center/cover;min-height:260px}.feature-copy{padding:38px;align-self:center}.feature-copy h2{font:600 28px Cinzel,serif}.feature-copy p{color:#b0afba;line-height:1.8;font-size:14px}
+    footer{border-top:1px solid var(--line);padding:24px 16px;text-align:center;color:#777985;font-size:12px;letter-spacing:1px}
+    .modal{display:none;position:fixed;inset:0;background:#000d;z-index:5;padding:20px;overflow:auto}.modal.open{display:block}
+
+    /* --- KOTAK PEMBACA CERITA (.reader) & EFEK BINGKAI PINK MUTAR --- */
+    .reader{
+        position:relative;
+        isolation:isolate;
+        max-width:760px;
+        margin:35px auto;
+        background:#11131a;
+        border:1px solid transparent;
+        border-radius:8px;
+        padding:clamp(22px,5vw,48px);
+        overflow:hidden;
+    }
+    .reader::before{
+        content:"";
+        position:absolute;
+        inset:-120%;
+        z-index:-2;
+        background:conic-gradient(
+            from 0deg,
+            transparent 0deg,
+            transparent 220deg,
+            rgba(255, 105, 180, 0.25) 265deg,
+            #ff69b4 315deg,
+            #ffb6c1 345deg,
+            transparent 360deg
+        );
+        animation:putarPink 5s linear infinite;
+    }
+    .reader::after{
+        content:"";
+        position:absolute;
+        inset:2px;
+        z-index:-1;
+        border-radius:6px;
+        background:#11131a;
+    }
+    .close{position:absolute;right:18px;top:14px;background:none;border:0;color:#ddd;font-size:28px;cursor:pointer;z-index:2}
+    .reader h2{font:600 26px 'Bungee', cursive; margin:22px 0}
+    .reader .story-text{white-space:pre-line;color:#d0ced5;line-height:1.9;font-size:15px}
+    .reader .small{color:#d0525c;font-size:10px;letter-spacing:3px;text-transform:uppercase}
+
+    /* --- EFEK GERAK --- */
+    @keyframes melayang {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-6px); }
+        100% { transform: translateY(0px); }
+    }
+    @keyframes putarPink {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    @keyframes denyut {
+        0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(165, 29, 41, 0.7); }
+        70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(165, 29, 41, 0); }
+        100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(165, 29, 41, 0); }
+    }
+    .btn {
+        animation: denyut 2s infinite;
+    }
+
+    /* --- TAMPILAN KHUSUS HP (RAPI & PROPORSIONAL) --- */
+    @media(max-width:760px){
+        .announcement-bar {
+            padding: 4px 10px;
+            font-size: 10px;
+        }
+        .marquee-group {
+            gap: 24px;
+            padding-right: 24px;
+        }
+        .marquee-item {
+            font-size: 10px;
+        }
+        .banner-close {
+            font-size: 14px;
+            padding: 0 2px;
+        }
+
+        nav {
+            height: auto;
+            padding: 12px 16px;
+            align-items: center;
+            gap: 10px;
+            flex-direction: row;
+        }
+        nav .logo-img,
+        .logo .logo-img {
+            height: 20px !important;
+            max-height: 20px !important;
+        }
+        .logo {
+            font-size: 15px;
+        }
+
+        .hero {
+            min-height: auto;
+            padding: 44px 16px 52px;
+        }
+        h1 {
+            font-size: 26px;
+            line-height: 1.2;
+            margin: 14px 0 12px;
+        }
+        .hero p {
+            font-size: 12.5px;
+            line-height: 1.65;
+            margin-bottom: 20px;
+            max-width: 340px;
+        }
+        .btn {
+            padding: 10px 18px;
+            font-size: 11px;
+        }
+
+        .container {
+            padding: 0 16px 60px;
+        }
+        .section-head {
+            display: block;
+            margin-bottom: 22px;
+        }
+        .section-head h2 {
+            font-size: 18px;
+        }
+        .section-head p {
+            font-size: 12px;
+        }
+
+        .grid {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+        .cover {
+            height: 145px;
+        }
+        .story-body {
+            padding: 14px;
+        }
+        .story h3 {
+            font-size: 15px;
+            margin-bottom: 6px;
+        }
+        .story p {
+            font-size: 12px;
+            line-height: 1.55;
+            margin-bottom: 10px;
+        }
+
+        .btn-lanjut {
+            padding: 10px 20px;
+            font-size: 11px;
+        }
+
+        .lock-box {
+            padding: 24px 18px;
+            max-width: 340px;
+        }
+        .lock-box h2 {
+            font-size: 19px;
+        }
+        .feature {
+            grid-template-columns: 1fr;
+        }
+        .feature-img {
+            min-height: 180px;
+        }
+        .reader h2 {
+            font-size: 20px;
+        }
+        .reader .story-text {
+            font-size: 13.5px;
+        }
+    }
+    </style>
+</head>
+<body class="locked">
+
+<!-- KANVAS BINTANG MELAYANG -->
+<canvas id="starsCanvas"></canvas>
+
+<!-- MUSIK LATAR -->
+<audio id="bgMusic" loop preload="auto">
+    <source src="ssstik.io_1797543645880.mp3" type="audio/mpeg">
+</audio>
+
+<!-- LAYAR KUNCI KATA SANDI -->
+<div class="lock-screen" id="lockScreen">
+    <form class="lock-box" id="lockForm" onsubmit="checkPassword(event)">
+        <div class="eyebrow">Akses Khusus</div>
+        <h2>Pintu Terkunci</h2>
+        <p>Masukkan kata sandi nya dengan benar yaa .</p>
+        <input
+            type="password"
+            class="lock-input"
+            id="passwordInput"
+            placeholder="Masukkan kata sandi..."
+            autocomplete="off"
+            required
+        >
+        <button type="submit" class="lock-btn">Buka Pintu</button>
+        <div class="lock-error" id="lockError"></div>
+    </form>
+</div>
+
+<!-- BANNER TEKS BERJALAN -->
+<div class="announcement-bar" id="topBanner">
+    <div class="marquee-wrapper">
+        <div class="marquee-track">
+            <!-- Grup 1 -->
+            <div class="marquee-group">
+                <span class="marquee-item">❤️ Tetap saling sayang dan jangan pernah menyerah melewati setiap perjalanan bersama.</span>
+                <span class="marquee-item">✨ Terima kasih sudah selalu hadir dan menjadi alasan di balik senyumku.</span>
+            </div>
+            <!-- Grup 2 (Duplikat agar putaran mulus tanpa putus) -->
+            <div class="marquee-group" aria-hidden="true">
+                <span class="marquee-item">❤️ Tetap saling sayang dan jangan pernah menyerah melewati setiap perjalanan bersama.</span>
+                <span class="marquee-item">✨ Terima kasih sudah selalu hadir dan menjadi alasan di balik senyumku.</span>
+            </div>
+        </div>
+    </div>
+    <div class="banner-actions">
+        <a href="#cerita" class="banner-link"></a>
+        <button type="button" class="banner-close" aria-label="Tutup banner" onclick="document.getElementById('topBanner').style.display='none'">&times;</button>
+    </div>
+</div>
+
+<nav>
+   <div class="logo" aria-label="Kisah Kita">
+    <img src="https://imgh.in/host/vkkfod" alt="Logo" class="logo-img">
+    kisah <span>kita</span>
+</div>
+</nav>
+
+<header class="hero" id="beranda">
+    <div>
+        <div class="eyebrow">tetap saling sayang</div>
+        <h1>MATA NYA INDAH SELALU<br>SEMPURNAH DI MATAKU.</h1>
+        <p>"Ada sesuatu yang istimewa dari tatapanmu. Seolah-olah dunia berhenti sejenak, dan hanya ada aku, kamu, serta perasaan yang tidak mampu dijelaskan oleh kata-kata.".</p>
+        <a class="btn" href="#cerita">Masuk dan klik saja</a>
+    </div>
+</header>
+
+<main class="container" id="cerita">
+    <div class="section-head">
+        <div>
+            <div class="eyebrow">kisah kisah kita</div>
+            <h2>harus wajib baca ya sayang</h2>
+        </div>
+        <p>cintah bersama mu itu lah pilihanku.</p>
+    </div>
+
+    <div class="grid">
+        <article class="story" onclick="openStory(0)">
+            <div class="cover" style="background-image:url('https://imgh.in/host/b5awp4')"><span class="tag">cintah kita</span></div>
+            <div class="story-body">
+                <h3>Terima kasih</h3>
+                <p>Terima kasih sudah berjuang bersama, melewati setiap perjalanan.</p>
+                <span class="read">harus baca</span>
+            </div>
+        </article>
+
+        <article class="story" onclick="openStory(1)">
+            <div class="cover" style="background-image:url('https://imgh.in/host/kuntbx')"><span class="tag">cintah kita</span></div>
+            <div class="story-body">
+                <h3>cinta yang tulus</h3>
+                <p>Aku tidak membutuhkan seribu alasan untuk mencintaimu.</p>
+                <span class="read">harus baca</span>
+            </div>
+        </article>
+
+        <article class="story" onclick="openStory(2)">
+            <div class="cover" style="background-image:url('https://imgh.in/host/ivsoq5')"><span class="tag">cintah kita</span></div>
+            <div class="story-body">
+                <h3>kesetiaan kuu</h3>
+                <p>Aku tidak ingin sekadar menjadi seseorang yang hadir</p>
+                <span class="read">harus baca</span>
+            </div>
+        </article>
+
+        <article class="story" onclick="openStory(3)">
+            <div class="cover" style="background-image:url('https://imgh.in/host/fbx9kq')"><span class="tag">cintah kita</span></div>
+            <div class="story-body">
+                <h3>pantang menyerahh</h3>
+                <p>Semoga kita tidak hanya menjadi dua orang yang</p>
+                <span class="read">harus baca</span>
+            </div>
+        </article>
+
+        <article class="story" onclick="openStory(4)">
+            <div class="cover" style="background-image:url('https://imgh.in/host/xh787f')"><span class="tag">cintah kita</span></div>
+            <div class="story-body">
+                <h3>tatapan yang indah</h3>
+                <p>Tatapanmu begitu sederhana, tetapi mampu membuat hatiku .</p>
+                <span class="read">harus baca</span>
+            </div>
+        </article>
+
+        <article class="story" onclick="openStory(5)">
+            <div class="cover" style="background-image:url('https://imgh.in/host/07t4y2')"><span class="tag">cintah kita</span></div>
+            <div class="story-body">
+                <h3>Paling romantis</h3>
+                <p>Aku ingin menjadi alasan di balik senyumanmu,.</p>
+                <span class="read">harus baca</span>
+            </div>
+        </article>
+        
+        <article class="story" onclick="openStory(6)">
+            <div class="cover" style="background-image:url('https://cdn.imagetourls.com/uploads/tyImg/xZccHEGl.jpg')"><span class="tag">cintah kita</span></div>
+            <div class="story-body">
+                <h3>Kamu, Rumah Terindahku</h3>
+                <p>Di antara begitu banyak manusia yang pernah hadir dalam hidupku,,.</p>
+                <span class="read">harus baca</span>
+            </div>
+        </article>
+		
+		 <article class="story" onclick="openStory(7)">
+            <div class="cover" style="background-image:url('https://cdn.imagetourls.com/uploads/tyImg/vf5bBMsY.jpg')"><span class="tag">cintah kita</span></div>
+            <div class="story-body">
+                <h3>Tatapan yang Selalu Kurindukan</h3>
+                <p>Ada sesuatu yang begitu istimewa dari tatapanmu,,.</p>
+                <span class="read">harus baca</span>
+            </div>
+        </article>
+		
+		 <article class="story" onclick="openStory(8)">
+            <div class="cover" style="background-image:url('https://cdn.imagetourls.com/uploads/tyImg/2rT84xVv.jpg')"><span class="tag">cintah kita</span></div>
+            <div class="story-body">
+                <h3>Aku Ingin Menjadi Tujuanmu</h3>
+                <p>Aku tidak ingin hanya menjadi seseorang yang kamu temui,,.</p>
+                <span class="read">harus baca</span>
+            </div>
+        </article>
+    </div>
+
+    <!-- TOMBOL LANJUT KE WEBSITE LAIN (Ganti href dengan URL tujuan) -->
+    <div class="continue-wrap">
+        <a href="https://example.com" class="btn-lanjut" target="_blank" rel="noopener noreferrer">
+            Lanjut &rarr;
+        </a>
+    </div>
+</main>
+
+<footer>© 2026 kisah kita· pecipta bayu</footer>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeStory()">
+    <div class="reader">
+        <button class="close" onclick="closeStory()">×</button>
+        <div class="small">cintah kita</div>
+        <h2 id="storyTitle"></h2>
+        <div class="story-text" id="storyText"></div>
+    </div>
+</div>
+
+<script>
+// Ganti kata sandi di bawah ini sesuai keinginanmu
+const KATA_SANDI_BENAR = "bayuganteng";
+
+window.addEventListener("DOMContentLoaded", () => {
+    const input = document.getElementById("passwordInput");
+    if (input) input.focus();
+});
+
+function checkPassword(event) {
+    event.preventDefault();
+    const input = document.getElementById("passwordInput");
+    const errorEl = document.getElementById("lockError");
+    const lockBox = document.querySelector(".lock-box");
+    const lockScreen = document.getElementById("lockScreen");
+
+    if (input.value.trim().toLowerCase() === KATA_SANDI_BENAR.toLowerCase()) {
+        errorEl.textContent = "";
+        lockScreen.classList.add("unlocked");
+        document.body.classList.remove("locked");
+
+        const bgMusic = document.getElementById("bgMusic");
+        if (bgMusic) {
+            bgMusic.volume = 0.5;
+            bgMusic.play().catch(() => {});
+        }
+    } else {
+        errorEl.textContent = "Kata sandi salah. Coba lagi ya jangan bodoh kali !";
+        input.value = "";
+        input.focus();
+        lockBox.classList.remove("shake");
+        void lockBox.offsetWidth;
+        lockBox.classList.add("shake");
+    }
+}
+
+const stories = [
+    {
+        title: "Terima kasih sudah berjuang",
+        text: `Terima kasih sudah berjuang bersama, melewati setiap perjalanan yang penuh duri dan tidak selalu mudah.
+
+Terima kasih karena tetap bertahan, saling menguatkan, dan tidak menyerah meskipun terkadang jalan yang kita lalui begitu sulit.
+
+Semoga di depan sana, sudah menanti hadiah paling indah yang selama ini kita berdua impikan.`
+    },
+    {
+        title: "Tentang cinta yang tulus",
+        text: `"Aku tidak membutuhkan seribu alasan untuk mencintaimu. Aku hanya membutuhkan satu keyakinan bahwa selama kita masih saling memilih, akan selalu ada alasan untuk memperjuangkan hubungan ini."`
+    },
+    {
+        title: "Aku tidak ingin sekadar menjadi",
+        text: `"Aku tidak ingin sekadar menjadi seseorang yang hadir dalam cerita hidupmu. Aku ingin menjadi seseorang yang tetap ada ketika keadaan berubah, ketika usia bertambah, dan ketika dunia tidak lagi seindah dahulu."`
+    },
+    {
+        title: "pantang menyerahh",
+        text: `Semoga segala lelah kita hari ini berubah menjadi kebahagiaan, segala air mata berubah menjadi senyuman, dan segala perjuangan berakhir dengan cerita indah yang kita nikmati bersama.`
+    },
+    {
+        title: "Tatapanmu begitu sederhana",
+        text: `Tatapanmu begitu sederhana, tetapi mampu membuat hatiku merasakan sesuatu yang begitu istimewa. Ada ketenangan yang sulit dijelaskan setiap kali mataku bertemu dengan matamu`
+    },
+    {
+        title: "Aku ingin menjadi alasan",
+        text: `"Aku ingin menjadi alasan di balik senyumanmu, menjadi ketenangan di balik lelahmu, dan menjadi seseorang yang selalu ingin kamu tatap ketika dunia terasa begitu melelahkan.".`
+    },
+    {
+        title: "Di antara begitu banyak manusia",
+        text: `"Di antara begitu banyak manusia yang pernah hadir dalam hidupku, aku bersyukur karena semesta mempertemukanku denganmu. Kamu bukan hanya seseorang yang aku cintai, tetapi juga tempat ternyaman untuk pulang ketika dunia terasa melelahkan. Aku tidak menjanjikan perjalanan yang selalu indah, tetapi aku ingin menjadi seseorang yang tetap menggenggam tanganmu, bahkan ketika keadaan tidak sedang baik-baik saja..".`
+    },
+    {
+        title: "Sesuatu yang tidak mampu dijelaskan",
+        text: `"Ada sesuatu yang begitu istimewa dari tatapanmu. Sesuatu yang tidak mampu dijelaskan oleh kata-kata, tetapi selalu berhasil membuat hatiku tenang. Setiap kali mata kita bertemu, rasanya dunia berhenti sejenak, seolah hanya ada aku dan kamu. Jika suatu hari nanti ingatanku mulai memudar, aku berharap satu hal yang tidak pernah hilang adalah kenangan tentang indahnya tatapanmu.".`
+    },
+    {
+        title: "Aku tidak ingin hanya menjadi",
+        text: `"Aku tidak ingin hanya menjadi seseorang yang kamu temui ketika bahagia. Aku ingin menjadi tempatmu bercerita ketika sedih, tempatmu bersandar ketika lelah, dan seseorang yang selalu kamu cari ketika dunia terasa begitu berat. Aku ingin kita tumbuh bersama, memperbaiki kekurangan bersama, dan menua dengan cerita yang sama. Karena yang aku inginkan bukan sekadar memilikimu hari ini, tetapi tetap bersamamu di hari-hari yang akan datang.".`
+    },
+];
+
+function openStory(i) {
+    document.getElementById('storyTitle').textContent = stories[i].title;
+    document.getElementById('storyText').textContent = stories[i].text;
+    document.getElementById('modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeStory() {
+    document.getElementById('modal').classList.remove('open');
+    document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeStory();
+});
+
+// Animasi partikel bintang / cahaya melayang
+const canvas = document.getElementById('starsCanvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+for (let i = 0; i < 80; i++) {
+    particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.8 + 0.4,
+        speedY: Math.random() * 0.4 + 0.1,
+        alpha: Math.random() * 0.7 + 0.3
+    });
+}
+
+function animateStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const p of particles) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 220, 228, ${p.alpha})`;
+        ctx.fill();
+        p.y -= p.speedY;
+        if (p.y < -5) {
+            p.y = canvas.height + 5;
+            p.x = Math.random() * canvas.width;
+        }
+    }
+    requestAnimationFrame(animateStars);
+}
+animateStars();
+</script>
+</body>
+</html>
